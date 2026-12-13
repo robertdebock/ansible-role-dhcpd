@@ -19,8 +19,7 @@
     backup: true
     mode: "0640"
   when:
-    - ansible_facts['os_family'] == "Debian" or
-      ansible_facts['distribution'] == "openSUSE Leap"
+    - ansible_facts['os_family'] in ["Debian", "Suse"]
   notify:
     - Restart dhcpd
 
