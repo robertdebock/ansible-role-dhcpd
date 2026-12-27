@@ -4,6 +4,8 @@
 _dhcpd_packages:
   default:
     - dhcp
+  Archlinux:
+    - dhcp
   Debian:
     - isc-dhcp-server
   CentOS-7:
@@ -31,12 +33,14 @@ dhcpd_defaults_dest: "{{ _dhcpd_defaults_dest[ansible_facts['os_family']] }}"
 
 _dhcpd_service:
   default: dhcpd
+  Archlinux: dhcpd4
   Debian: isc-dhcp-server
 
 dhcpd_service: "{{ _dhcpd_service[ansible_facts['os_family']] | default(_dhcpd_service['default']) }}"
 
 _dhcpd_confdir:
   default: /etc/dhcp
+  Archlinux: /etc
   Suse: /etc
 
 dhcpd_confdir: "{{ _dhcpd_confdir[ansible_facts['os_family']] | default(_dhcpd_confdir['default']) }}"
