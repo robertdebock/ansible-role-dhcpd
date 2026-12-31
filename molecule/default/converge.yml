@@ -1,13 +1,29 @@
----
 - name: Converge
   hosts: all
   become: true
   gather_facts: true
-
   vars:
     dhcpd_subnets:
-      - network: "{{ ansible_facts['default_ipv4'].network }}"
-        netmask: "255.255.255.0"
-
-  roles:
-    - role: robertdebock.dhcpd
+    - network: '{{ ansible_facts[''default_ipv4''].network }}'
+      netmask: 255.255.255.0
+  tasks:
+  - name: Converge with debug
+    block:
+    - name: Include robertdebock.dhcpd
+      ansible.builtin.include_role:
+        name: robertdebock.dhcpd
+    rescue:
+    - name: DEBUG status
+      ansible.builtin.shell: systemctl status dhcpd4 --no-pager -l 2>&1 | tail -30;
+        echo ---; journalctl -u dhcpd4 --no-pager -n 60 2>&1; echo ---; dhcpd -t -cf
+        /etc/dhcpd.conf; ls -la /etc/dhcpd.conf /var/lib/dhcp /var/lib/dhcpd 2>&1
+        | tail -30
+      register: dbg
+      changed_when: false
+      failed_when: false
+    - name: DEBUG print
+      ansible.builtin.debug:
+        msg: '{{ dbg.stdout_lines }}'
+    - name: DEBUG fail
+      ansible.builtin.fail:
+        msg: role failed (debug branch)
